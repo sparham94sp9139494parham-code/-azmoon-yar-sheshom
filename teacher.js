@@ -20,12 +20,17 @@ $('createExam').onclick=async()=>{try{const title=$('examTitle').value.trim(),du
 $('addQuestion').onclick=async()=>{try{const options=[0,1,2,3].map(i=>$('o'+i).value.trim()),text=$('questionText').value.trim();if(!selected)throw Error('ابتدا آزمون را انتخاب کنید.');if(!text||options.some(x=>!x))throw Error('متن سؤال و هر چهار گزینه را کامل کنید.');await api('/api/teacher/add-question',{examId:selected,text,options,correct:Number($('correct').value),points:Number($('points').value)});$('questionText').value='';[0,1,2,3].forEach(i=>$('o'+i).value='');await loadExams();note('سؤال با موفقیت ثبت شد.')}catch(e){note(e.message,true)}};
 $('addStudent').onclick=async()=>{
  try{
-  const name=$('studentName').value.trim();if(!name)throw Error('نام دانش‌آموز را وارد کنید.');
-  const d=await api('/api/teacher/add-student',{name});
-  $('studentAdded').innerHTML=`<b>دانش‌آموز ثبت شد: ${esc(d.name)}</b><br>کد اختصاصی: <strong dir="ltr" style="font-size:1.2em;letter-spacing:2px">${esc(d.code)}</strong><br><span>این کد را همین حالا یادداشت و فقط به همین دانش‌آموز تحویل بده؛ بعداً دوباره نمایش داده نمی‌شود.</span><div class="actions"><button type="button" class="btn secondary" id="copyStudentCode">کپی کد</button></div>`;
+  const name=$('studentName').value.trim();
+  const code=$('studentCode').value.trim();
+  if(!name)throw Error('نام دانش‌آموز را وارد کنید.');
+  if(!code)throw Error('کد ورود را وارد کنید.');
+  const d=await api('/api/teacher/add-student',{name,code});
+  $('studentAdded').innerHTML=`<b>دانش‌آموز ${esc(d.name)} با موفقیت ثبت شد.</b><br>کد ورود تعیین‌شده توسط معلم ثبت شد و برای تمام آزمون‌ها قابل استفاده است.`;
   $('studentAdded').className='notice success';
-  $('copyStudentCode').onclick=async()=>{try{await navigator.clipboard.writeText(d.code);note('کد دانش‌آموز کپی شد.')}catch{note('کپی خودکار ممکن نشد؛ کد را دستی یادداشت کن.',true)}};
-  $('studentName').value='';await loadStudents();note('دانش‌آموز به دفتر دائمی اضافه شد.');
+  $('studentName').value='';
+  $('studentCode').value='';
+  await loadStudents();
+  note('دانش‌آموز به دفتر دائمی اضافه شد.');
  }catch(e){note(e.message,true)}
 };
 $('copyExam').onclick=async()=>{const url=location.origin+location.pathname.replace(/teacher\.html.*$/,'index.html')+'?exam='+selected;try{await navigator.clipboard.writeText(url);note('لینک آزمون کپی شد.')}catch{note(url)}};
