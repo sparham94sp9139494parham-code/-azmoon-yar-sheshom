@@ -43,7 +43,7 @@ async function submitExam(){
   const r=await fetch(API+'/api/student/submit',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({answers})});
   const d=await r.json();if(!r.ok)throw Error(d.error||'ثبت پاسخ‌ها ناموفق بود');
   sessionStorage.removeItem('az_session_'+examData.examId);
-  document.querySelector('.grid').innerHTML=`<article class="card" style="text-align:center;padding:42px 22px"><div class="logo" style="margin:0 auto 18px">✓</div><h2>آزمون با موفقیت ثبت شد</h2><p class="sub">${esc(d.studentName)} عزیز، نتیجه آزمونت آماده است.</p><div style="font-size:clamp(48px,12vw,76px);font-weight:900;color:#536dfe;margin:20px">${Number(d.score).toFixed(2)}<small style="font-size:20px"> / ۲۰</small></div><p class="muted">پاسخ‌های درست: ${d.correct} از ${d.total}</p><div class="notice success">آفرین! تلاش تو ثبت شد. نتیجه برای معلم هم ارسال شده است.</div></article>`;
+  document.querySelector('.grid').innerHTML=`<article class="card" style="text-align:center;padding:42px 22px"><div class="logo" style="margin:0 auto 18px">✓</div><h2>آزمون با موفقیت ثبت شد</h2><p class="sub">${esc(d.studentName)} عزیز، نتیجه آزمونت آماده است.</p><div style="font-size:clamp(48px,12vw,76px);font-weight:900;color:#536dfe;margin:20px">${Number(d.score).toFixed(2)}<small style="font-size:20px"> / ${Number(d.totalPoints??20).toLocaleString("fa-IR")}</small></div><p class="muted">پاسخ‌های درست: ${d.correct} از ${d.total}</p><div class="notice success">آفرین! تلاش تو ثبت شد. نتیجه برای معلم هم ارسال شده است.</div></article>`;
  }catch(e){
   const m=$('submitMsg');m.textContent=e.message+' — پاسخ‌ها در همین صفحه نگه داشته شده‌اند؛ دوباره تلاش کن.';m.className='notice error';
   b.disabled=false;submitting=false;
