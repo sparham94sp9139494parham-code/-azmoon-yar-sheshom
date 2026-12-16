@@ -1,213 +1,37 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#536dfe">
-<title>مدیریت آزمون‌ها | آزمون‌یار ششم</title>
-<link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>آزمون‌یار | توقف فعالیت</title>
 <style>
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.question-card{border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;background:#fcfdff}
-.question-card h3{margin:0 0 10px;font-size:15px}
-.question-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.question-option{padding:9px 12px;border-radius:10px;background:#f3f5ff;font-size:13px}
-.question-option.correct{background:#e8f8f0;color:#137b58;border:1px solid #bcebd6}
-.small{font-size:12px;color:var(--muted)}
-.actions .btn{margin:2px 0}
-.editor{border:1px solid #dfe5ff;background:#fafbff;border-radius:17px;padding:18px;margin-top:14px}
-.preview-choice{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:white;cursor:pointer}
-.preview-choice:has(input:checked){border-color:#8795ff;background:#f1f3ff}
-.preview-choice input{width:auto}
-.score-warning{background:#fff4e5;color:#946000}
-.score-good{background:#eafaf4;color:#137b58}
-@media(max-width:600px){.question-options{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#202c50 0%,#10182b 38%,#080c16 78%);color:#f5f7ff;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+body:before,body:after{content:"";position:fixed;width:330px;height:330px;border-radius:50%;filter:blur(100px);opacity:.2;pointer-events:none}
+body:before{background:#6575ff;top:-150px;right:-100px}
+body:after{background:#a855f7;bottom:-170px;left:-100px}
+.card{position:relative;width:min(100%,560px);padding:48px 30px;text-align:center;border:1px solid #ffffff19;border-radius:30px;background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:0 30px 100px #0008;backdrop-filter:blur(18px);animation:appear .8s ease both}
+.logo{width:76px;height:76px;margin:0 auto 25px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#7185ff,#8754d9);box-shadow:0 12px 40px #6575ff55;font-size:35px;font-weight:bold}
+.tag{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border:1px solid #ffbd6944;border-radius:30px;background:#ffbd6910;color:#ffd49c;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#ffb454;box-shadow:0 0 12px #ffb454}
+h1{font-size:clamp(25px,6vw,36px);line-height:1.7;margin:23px 0 12px}
+p{font-size:15px;line-height:2.2;color:#b8c2d9;margin:0}
+.line{height:1px;background:linear-gradient(90deg,transparent,#ffffff30,transparent);margin:30px 0}
+.footer{font-size:12px;color:#78849e;line-height:2}
+.brand{font-weight:bold;color:#aab8ff}
+@keyframes appear{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){.card{padding:38px 21px;border-radius:24px}}
 </style>
 </head>
 <body>
-<main class="shell">
-<header class="top">
- <div class="brand"><div class="logo">آ</div><span>مدیریت آزمون‌یار ششم</span></div>
- <span class="pill">پنل اختصاصی معلم</span>
-</header>
-
-<section class="hero">
- <span class="tag">مدیریت آموزشی</span>
- <h1>پنل مدیریت کلاس</h1>
- <p>آزمون‌ها را بساز و ویرایش کن، سؤال‌ها را مدیریت کن، پیش‌نمایش بگیر و عملکرد دانش‌آموزان را بررسی کن.</p>
-</section>
-
-<div id="globalMsg" class="notice hidden"></div>
-
-<section class="grid">
- <article class="card half">
-  <h2>ساخت آزمون جدید</h2>
-  <label for="examTitle">عنوان آزمون</label>
-  <input id="examTitle" placeholder="مثلاً علوم ـ فصل پنجم">
-  <label for="duration">مدت آزمون (دقیقه)</label>
-  <input id="duration" type="number" min="1" max="300" placeholder="اختیاری">
-  <label for="newTotalPoints">نمره کل آزمون</label>
-  <input id="newTotalPoints" type="number" min="0.01" max="10000" step="0.01" value="20">
-  <div class="actions"><button class="btn" id="createExam">ساخت آزمون</button></div>
- </article>
-
- <article class="card half">
-  <h2>آزمون انتخاب‌شده</h2>
-  <label for="examSelect">انتخاب آزمون فعال</label>
-  <select id="examSelect"><option value="">در حال دریافت...</option></select>
-  <div id="examInfo" class="notice">یک آزمون را انتخاب کنید.</div>
-  <div class="actions">
-   <button class="btn secondary" id="copyExam" disabled>کپی لینک آزمون</button>
-   <button class="btn secondary" id="reloadExam" disabled>بارگذاری دوباره</button>
-  </div>
-  <div class="editor">
-   <h3>ویرایش مشخصات آزمون</h3>
-   <label for="editExamTitle">عنوان</label>
-   <input id="editExamTitle">
-   <label for="editDuration">مدت (دقیقه، خالی = بدون محدودیت)</label>
-   <input id="editDuration" type="number" min="1" max="300">
-   <label for="editTotalPoints">نمره کل</label>
-   <input id="editTotalPoints" type="number" min="0.01" max="10000" step="0.01">
-   <div class="actions">
-    <button class="btn" id="saveExam" disabled>ذخیره تغییرات</button>
-    <button class="btn danger" id="archiveExam" disabled>بایگانی آزمون</button>
-   </div>
-  </div>
- </article>
-
- <article class="card half">
-  <h2>افزودن سؤال چهارگزینه‌ای</h2>
-  <label for="questionText">متن سؤال</label>
-  <textarea id="questionText" placeholder="متن سؤال را بنویسید"></textarea>
-  <div class="grid" style="margin-top:0">
-   <div class="card half" style="box-shadow:none"><label for="o0">گزینه ۱</label><input id="o0"></div>
-   <div class="card half" style="box-shadow:none"><label for="o1">گزینه ۲</label><input id="o1"></div>
-   <div class="card half" style="box-shadow:none"><label for="o2">گزینه ۳</label><input id="o2"></div>
-   <div class="card half" style="box-shadow:none"><label for="o3">گزینه ۴</label><input id="o3"></div>
-  </div>
-  <label for="correct">گزینه صحیح</label>
-  <select id="correct">
-   <option value="0">گزینه ۱</option><option value="1">گزینه ۲</option>
-   <option value="2">گزینه ۳</option><option value="3">گزینه ۴</option>
-  </select>
-  <label for="points">امتیاز سؤال</label>
-  <input id="points" type="number" min="0.01" max="10000" step="0.01" value="1">
-  <div class="actions"><button class="btn" id="addQuestion" disabled>ثبت سؤال</button></div>
- </article>
-
- <article class="card half">
-  <h2>وضعیت امتیازدهی آزمون</h2>
-  <div class="stats">
-   <div class="stat"><b id="totalPointsView">—</b><span>نمره کل</span></div>
-   <div class="stat"><b id="questionPointsView">—</b><span>مجموع امتیاز سؤال‌ها</span></div>
-   <div class="stat"><b id="questionCountView">۰</b><span>تعداد سؤال‌ها</span></div>
-  </div>
-  <div id="scoreStatus" class="notice">ابتدا یک آزمون انتخاب کنید.</div>
-  <p class="small">برای فعال شدن آزمون، مجموع امتیاز سؤال‌ها باید دقیقاً برابر نمره کل باشد.</p>
- </article>
-
- <article class="card">
-  <div class="section-head">
-   <div><h2>مدیریت سؤال‌های آزمون</h2><p class="sub">مشاهده، ویرایش و حذف سؤال‌ها و گزینه‌ها</p></div>
-   <button class="btn secondary" id="refreshQuestions" disabled>بارگذاری سؤال‌ها</button>
-  </div>
-  <div id="questionsList"><div class="notice">ابتدا یک آزمون انتخاب کنید.</div></div>
-  <div id="questionEditor" class="editor hidden">
-   <h3>ویرایش سؤال</h3>
-   <input type="hidden" id="editQuestionId">
-   <label for="editQuestionText">متن سؤال</label>
-   <textarea id="editQuestionText"></textarea>
-   <div class="grid" style="margin-top:0">
-    <div class="card half" style="box-shadow:none"><label for="editO0">گزینه ۱</label><input id="editO0"></div>
-    <div class="card half" style="box-shadow:none"><label for="editO1">گزینه ۲</label><input id="editO1"></div>
-    <div class="card half" style="box-shadow:none"><label for="editO2">گزینه ۳</label><input id="editO2"></div>
-    <div class="card half" style="box-shadow:none"><label for="editO3">گزینه ۴</label><input id="editO3"></div>
-   </div>
-   <label for="editCorrect">گزینه صحیح</label>
-   <select id="editCorrect">
-    <option value="0">گزینه ۱</option><option value="1">گزینه ۲</option>
-    <option value="2">گزینه ۳</option><option value="3">گزینه ۴</option>
-   </select>
-   <label for="editPoints">امتیاز سؤال</label>
-   <input id="editPoints" type="number" min="0.01" step="0.01">
-   <div class="actions">
-    <button class="btn" id="saveQuestion">ذخیره سؤال</button>
-    <button class="btn secondary" id="cancelQuestionEdit">انصراف</button>
-   </div>
-  </div>
- </article>
-
- <article class="card">
-  <div class="section-head">
-   <div><h2>پیش‌نمایش آزمایشی آزمون</h2><p class="sub">این بخش فقط برای معلم است و هیچ پاسخی در نتایج واقعی ثبت نمی‌کند.</p></div>
-   <button class="btn secondary" id="startPreview" disabled>شروع پیش‌نمایش</button>
-  </div>
-  <div id="previewArea"><div class="notice">برای شروع، یک آزمون دارای سؤال انتخاب کنید.</div></div>
- </article>
-
- <article class="card half">
-  <h2>افزودن دانش‌آموز دائمی</h2>
-  <p class="sub">برای هر دانش‌آموز یک کد اختصاصی بسازید. همان کد برای همه آزمون‌ها استفاده می‌شود.</p>
-  <label for="studentName">نام دانش‌آموز</label>
-  <input id="studentName" placeholder="نام و نام خانوادگی">
-  <label for="studentCode">کد ورود دلخواه</label>
-  <input id="studentCode" type="text" dir="ltr" autocomplete="off" placeholder="مثلاً S6-1401">
-  <div class="actions"><button class="btn" id="addStudent">ثبت دانش‌آموز</button></div>
-  <div id="studentAdded" class="notice hidden"></div>
- </article>
-
- <article class="card half">
-  <h2>راهنمای کد ورود</h2>
-  <p class="sub">کد ورود باید ۴ تا ۳۲ نویسه و شامل حروف انگلیسی، عدد، خط تیره یا زیرخط باشد.</p>
-  <div class="notice">کدها را محرمانه نگه دارید و از اطلاعات حساس شخصی به‌عنوان کد استفاده نکنید.</div>
- </article>
-
- <article class="card">
-  <div class="section-head">
-   <div><h2>دفتر دانش‌آموزان</h2><p class="sub">ویرایش مشخصات و بایگانی دانش‌آموزان بدون حذف سوابق آزمون</p></div>
-   <button class="btn secondary" id="refreshStudents">به‌روزرسانی فهرست</button>
-  </div>
-  <div class="tablewrap" style="margin-top:18px">
-   <table>
-    <thead><tr><th>نام دانش‌آموز</th><th>آزمون‌های شروع‌شده</th><th>آزمون‌های ثبت‌شده</th><th>تاریخ عضویت</th><th>مدیریت</th></tr></thead>
-    <tbody id="students"><tr><td colspan="5" class="muted">در حال دریافت فهرست...</td></tr></tbody>
-   </table>
-  </div>
-  <div id="studentEditor" class="editor hidden">
-   <h3>ویرایش دانش‌آموز</h3>
-   <input type="hidden" id="editStudentId">
-   <label for="editStudentName">نام دانش‌آموز</label>
-   <input id="editStudentName">
-   <label for="editStudentCode">کد ورود جدید</label>
-   <input id="editStudentCode" dir="ltr" autocomplete="off">
-   <div class="actions">
-    <button class="btn" id="saveStudent">ذخیره تغییرات</button>
-    <button class="btn secondary" id="cancelStudentEdit">انصراف</button>
-   </div>
-  </div>
- </article>
-
- <article class="card">
-  <div class="section-head">
-   <div><h2>نتایج آزمون انتخاب‌شده</h2><p class="sub">نمره‌های ثبت‌شده دانش‌آموزان</p></div>
-   <button class="btn secondary" id="refreshResults">به‌روزرسانی نتایج</button>
-  </div>
-  <div class="stats">
-   <div class="stat"><b id="countResults">۰</b><span>تعداد شرکت‌کنندگان</span></div>
-   <div class="stat"><b id="avgResult">—</b><span>میانگین نمره</span></div>
-   <div class="stat"><b id="topResult">—</b><span>بالاترین نمره</span></div>
-  </div>
-  <div class="tablewrap" style="margin-top:18px">
-   <table>
-    <thead><tr><th>نام دانش‌آموز</th><th>نمره</th><th>تاریخ ثبت</th></tr></thead>
-    <tbody id="results"><tr><td colspan="3" class="muted">هنوز نتیجه‌ای ثبت نشده است.</td></tr></tbody>
-   </table>
-  </div>
- </article>
-</section>
-<footer class="footer">پنل اختصاصی معلم · آزمون‌یار ششم</footer>
+<main class="card">
+<div class="logo">آ</div>
+<div class="tag"><span class="dot"></span> وضعیت سامانه: متوقف‌شده</div>
+<h1>سایت توسط سازنده متوقف شده است</h1>
+<p>فعالیت سامانه آزمون‌یار به تصمیم سازنده متوقف شده است.<br>در حال حاضر امکان استفاده از خدمات این سایت وجود ندارد.</p>
+<div class="line"></div>
+<div class="footer"><span class="brand">آزمون‌یار ششم</span><br>از همراهی شما سپاسگزاریم.</div>
 </main>
-<script src="config.js"></script>
-<script src="teacher.js"></script>
 </body>
 </html>
